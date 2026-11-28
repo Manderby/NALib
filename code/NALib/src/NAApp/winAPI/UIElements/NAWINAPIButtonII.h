@@ -391,7 +391,7 @@ NA_DEF NAButton* naNewTextPushButton(const NAUTF8Char* text) {
   HWND nativePtr = CreateWindow(
     TEXT("BUTTON"),
     systemText,
-    WS_CHILD | WS_VISIBLE | BS_CENTER | BS_VCENTER | BS_TEXT | BS_PUSHBUTTON,
+    WS_CHILD | WS_VISIBLE | BS_CENTER | BS_VCENTER | BS_TEXT | BS_PUSHBUTTON | BS_OWNERDRAW,
     0,
     0,
     (LONG)(winapiButton->rect.size.width * uiScale),

@@ -264,7 +264,8 @@ NA_DEF void na_AddSpaceChildAtPos(NASpace* space, void* child, NAPos pos, NASize
     
   rect.pos = pos;
   if(!ignoreSize) {
-    rect.size = size;
+    rect.size.width = (size.width == NA_LAYOUT_MIN) ? rect.size.width : size.width;
+    rect.size.height = (size.height == NA_LAYOUT_MIN) ? rect.size.height : size.height;
   }
 
   if(raw) {
