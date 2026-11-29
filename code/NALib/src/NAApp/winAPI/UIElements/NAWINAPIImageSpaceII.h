@@ -34,8 +34,8 @@ NAWINAPICallbackInfo na_HandleWINAPIImageSpacePaint(void* uiElement) {
       (spaceSize.height - (int32)size1x.height) / 2);
 
     NASizes contentSize = naMakeSizes(
-      (size_t)naFloor(spaceSize.width * uiScale),
-      (size_t)naFloor(spaceSize.height * uiScale));
+      (size_t)naFloor(spaceSize.width),
+      (size_t)naFloor(spaceSize.height));
 
     const NAImage* foreImage = naGetImageSetSubImage(
       imageSpace->imageSpace.imageSet,

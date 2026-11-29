@@ -286,17 +286,13 @@ NAWINAPICallbackInfo naButtonWINAPIDrawItem (void* uiElement, DRAWITEMSTRUCT* dr
   const NAImageSet* imageSet = currentImage(winapiButton);
   if(imageSet) {
     double uiScale = naGetUIElementUIScale(NA_NULL);
-    NASizes size1x = naGetImageSetSize1x(imageSet);
-    size1x.width = (size_t)(size1x.width * uiScale);
-    size1x.height = (size_t)(size1x.height * uiScale);
+    NASizes imageSize = naGetImageSetSize1x(imageSet);
+    imageSize.width = (size_t)(imageSize.width * uiScale);
+    imageSize.height = (size_t)(imageSize.height * uiScale);
 
     NAPosi32 offset = naMakePosi32(
-      (buttonSize.width - (int32)size1x.width) / 2,
-      (buttonSize.height - (int32)size1x.height) / 2);
-
-    NASizes imageSize = naMakeSizes(
-      (size_t)naFloor(size1x.width * uiScale),
-      (size_t)naFloor(size1x.height * uiScale));
+      (buttonSize.width - (int32)imageSize.width) / 2,
+      (buttonSize.height - (int32)imageSize.height) / 2);
 
     LRESULT result = SendMessage(naGetUIElementNativePtr(winapiButton), BM_GETSTATE, (WPARAM)NA_NULL, (LPARAM)NA_NULL);
     NABool pushed = (result & BST_PUSHED) == BST_PUSHED;
@@ -318,10 +314,10 @@ NAWINAPICallbackInfo naButtonWINAPIDrawItem (void* uiElement, DRAWITEMSTRUCT* dr
     }
 
     // We store the background where the image will be placed.
-    NAByte* backBuffer = naMalloc(size1x.width * size1x.height * 4);
-    HBITMAP hBackBitmap = CreateBitmap((int)size1x.width, (int)size1x.height, 1, 32, backBuffer);
+    NAByte* backBuffer = naMalloc(imageSize.width * imageSize.height * 4);
+    HBITMAP hBackBitmap = CreateBitmap((int)imageSize.width, (int)imageSize.height, 1, 32, backBuffer);
     HBITMAP hOldBitmap = SelectObject(hMemDC, hBackBitmap);
-    BitBlt(hMemDC, 0, 0, (int)size1x.width, (int)size1x.height, drawitemstruct->hDC, (int)offset.x, (int)offset.y, SRCCOPY);
+    BitBlt(hMemDC, 0, 0, (int)imageSize.width, (int)imageSize.height, drawitemstruct->hDC, (int)offset.x, (int)offset.y, SRCCOPY);
     NAImage* backImage = naCreateImageWithNativeImage(hBackBitmap);
 
     // Now we blend manually the foreground to the background.
@@ -330,13 +326,13 @@ NAWINAPICallbackInfo naButtonWINAPIDrawItem (void* uiElement, DRAWITEMSTRUCT* dr
       foreImage,
       NA_BLEND_OVERLAY,
       1.f);
-    NAByte* blendedBuffer = naMalloc(size1x.width * size1x.height * 4);
+    NAByte* blendedBuffer = naMalloc(imageSize.width * imageSize.height * 4);
     naConvertImageTou8(blendedImage, blendedBuffer, NA_TRUE, NA_COLOR_BUFFER_BGR0);
-    HBITMAP hBlendedBitmap = CreateBitmap((int)size1x.width, (int)size1x.height, 1, 32, blendedBuffer);
+    HBITMAP hBlendedBitmap = CreateBitmap((int)imageSize.width, (int)imageSize.height, 1, 32, blendedBuffer);
 
     // Finally, we put the blended image onscreen.
     SelectObject(hMemDC, hBlendedBitmap);
-    BitBlt(drawitemstruct->hDC, (int)offset.x, (int)offset.y, (int)size1x.width, (int)size1x.height, hMemDC, 0, 0, SRCCOPY);
+    BitBlt(drawitemstruct->hDC, (int)offset.x, (int)offset.y, (int)imageSize.width, (int)imageSize.height, hMemDC, 0, 0, SRCCOPY);
     SelectObject(hMemDC, hOldBitmap);
 
     // Deleting the blended objects and buffers

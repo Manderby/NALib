@@ -43,6 +43,11 @@ NAWINAPICallbackInfo naSliderWINAPIProc(
   case WM_MOUSEFIRST:
   case WM_MOUSEWHEEL:
   case WM_KEYFIRST:
+  case WM_NCCALCSIZE:
+  case 0x409:  // undocumented
+  case WM_STYLECHANGING:
+  case WM_STYLECHANGED:
+  case 0x404:  // undocumented
 
 #if NA_USE_WINDOWS_COMMON_CONTROLS_6 == 1
   case TBM_SETPOS:  // (WM_USER + 5)
@@ -68,7 +73,7 @@ NAWINAPICallbackInfo naSliderWINAPIProc(
   break;
 
   default:
-    //printf("Uncaught Slider message" NA_NL);
+    printf("Uncaught Slider message" NA_NL);
     break;
   }
   
@@ -99,7 +104,9 @@ NA_DEF NASlider* naNewSlider() {
   NAWINAPISlider* winapiSlider = naNew(NAWINAPISlider);
 
   double uiScale = naGetUIElementUIScale(NA_NULL);
-  winapiSlider->rect = naMakeRectS(0., 0., NA_WINAPI_UI_ELEMENT_DUMMY_WIDTH, NA_WINAPI_DEFAULT_SLIDER_HEIGHT);
+  winapiSlider->rect = naMakeRect(
+    naMakePosZero(0., 0.),
+    naMakeSize(NA_WINAPI_UI_ELEMENT_DUMMY_WIDTH, NA_WINAPI_DEFAULT_SLIDER_HEIGHT));
 
   // TBS_TRANSPARENTBKGND is necessary to call WM_PRINTCLIENT of the parent
   // space.
